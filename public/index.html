@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailPulse — Email Campaigns &amp; Reply Tracking</title>
+  <meta name="theme-color" content="#13244B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN / FIRST-RUN SCREEN -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo" aria-hidden="true"></div>
+        <div>
+          <div class="brand-name" style="color:#0f172a">MailPulse</div>
+          <div class="muted">Email campaigns &amp; reply tracking</div>
+        </div>
+      </div>
+
+      <div id="auth-loading" class="muted">Loading…</div>
+
+      <form id="login-form" class="stack hidden" autocomplete="on">
+        <div>
+          <h2 class="auth-title">Welcome back</h2>
+          <p class="muted">Sign in to see your campaigns and replies.</p>
+        </div>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" autocomplete="username" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" autocomplete="current-password" placeholder="Your password" required />
+            <button type="button" class="pw-toggle" data-toggle-password="login-password">Show</button>
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="login-remember" /> Keep me signed in on this computer</label>
+        <div class="form-error hidden" id="login-error" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full" id="login-submit">Sign in</button>
+        <p class="muted auth-hint">Forgot your password? Ask your administrator to reset it for you.</p>
+      </form>
+
+      <form id="setup-form" class="stack hidden" autocomplete="on">
+        <div>
+          <h2 class="auth-title">Let’s set up your account</h2>
+          <p class="muted">This is a one-time step. You will be the administrator and can add users later.</p>
+        </div>
+        <div class="field">
+          <label for="setup-name">Your name</label>
+          <input type="text" id="setup-name" autocomplete="name" placeholder="e.g., Tejas Patel" required />
+        </div>
+        <div class="field">
+          <label for="setup-email">Your email (used to sign in)</label>
+          <input type="email" id="setup-email" autocomplete="username" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="setup-password">Choose a password</label>
+          <div class="password-wrap">
+            <input type="password" id="setup-password" autocomplete="new-password" placeholder="At least 8 characters, with a letter and a number" required />
+            <button type="button" class="pw-toggle" data-toggle-password="setup-password">Show</button>
+          </div>
+        </div>
+        <div class="form-error hidden" id="setup-error" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full" id="setup-submit">Create account &amp; continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PICK FROM CONTACTS WINDOW -->
+  <div class="modal-backdrop hidden" id="compose-contact-picker">
+    <div class="modal contact-picker" role="dialog" aria-modal="true" aria-labelledby="contact-picker-title">
+      <div class="contact-picker-title">
+        <h3 id="contact-picker-title">Pick from contacts</h3>
+        <button type="button" class="btn btn-secondary btn-xs" id="btn-picker-close">Close</button>
+      </div>
+      <div class="contact-picker-head">
+        <input type="search" id="compose-picker-search" placeholder="Filter contacts..." aria-label="Filter contacts" />
+        <div class="btn-row" id="picker-multi-actions">
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-picker-select-all">Select All</button>
+          <button type="button" class="btn btn-secondary btn-xs" id="btn-picker-clear">Clear</button>
+        </div>
+      </div>
+      <div id="compose-picker-list" class="contact-picker-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-picker-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-apply-picked-contacts">Add Checked</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMPLATE WINDOW: create or edit one template -->
+  <div class="modal-backdrop hidden" id="template-window">
+    <form class="modal template-window" id="template-form" role="dialog" aria-modal="true" aria-labelledby="tpl-editor-title">
+      <div class="template-window-head">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-tpl-back">← Back</button>
+        <h3 id="tpl-editor-title">New template</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-tpl-duplicate">Duplicate</button>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="btn-tpl-delete">Delete</button>
+        </div>
+      </div>
+      <div class="template-window-body">
+        <div class="stack">
+          <input type="hidden" id="tpl-id" />
+          <div class="form-row-2">
+            <div class="field">
+              <label for="tpl-name">Template Name</label>
+              <input type="text" id="tpl-name" placeholder="e.g., Partnership Outreach" required />
+            </div>
+            <div class="field">
+              <label for="tpl-category">Category</label>
+              <input type="text" id="tpl-category" placeholder="Outreach, Follow-up, Newsletter" value="Outreach" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tpl-subject">Email Subject</label>
+            <input type="text" id="tpl-subject" placeholder="Quick question for {{name}} at {{company}}" required />
+          </div>
+
+          <div class="var-bar">
+            <span class="muted">Click to add a personal detail (filled in for each person):</span>
+            <button type="button" class="chip" data-insert="{{name}}">{{name}}</button>
+            <button type="button" class="chip" data-insert="{{first_name}}">{{first_name}}</button>
+            <button type="button" class="chip" data-insert="{{company}}">{{company}}</button>
+            <button type="button" class="chip" data-insert="{{role}}">{{role}}</button>
+            <button type="button" class="chip" data-insert="{{sender_name}}">{{sender_name}}</button>
+          </div>
+
+          <div class="field">
+            <label>Email Message</label>
+            <div class="rich-toolbar" id="tpl-toolbar">
+              <button type="button" class="tb-btn" data-cmd="bold" title="Bold"><strong>B</strong></button>
+              <button type="button" class="tb-btn" data-cmd="italic" title="Italic"><em>I</em></button>
+              <button type="button" class="tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+              <span class="tb-sep"></span>
+              <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+              <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+              <button type="button" class="tb-btn" id="btn-tpl-link" title="Insert Link">🔗 Link</button>
+              <button type="button" class="tb-btn" data-cmd="removeFormat" title="Clear Formatting">Clear</button>
+            </div>
+            <div
+              id="tpl-editor"
+              class="rich-editor"
+                  role="textbox"
+                  aria-multiline="true"
+                  aria-label="Email message"
+              contenteditable="true"
+              data-placeholder="Write your email message here... Click any {{variable}} chip above to personalize."
+            ></div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label>Attachments <span class="muted">(optional — sent with every email that uses this template)</span></label>
+              <label class="btn btn-secondary btn-xs file-btn">
+                Attach File(s)
+                <input type="file" id="tpl-attachment-input" multiple hidden />
+              </label>
+            </div>
+            <div id="tpl-attachments-dropzone" class="attachment-dropzone">
+              <div class="att-drop-hint">Drag files here, or click <strong>Attach File(s)</strong>. Up to 25 MB each.</div>
+              <div id="tpl-attachments-list" class="attachment-chips"></div>
+            </div>
+          </div>
+        </div>
+          <div class="preview-panel">
+            <div class="preview-header">
+              <strong>Live Preview</strong>
+              <span class="muted">Sample data: Alex Morgan · Acme Corp</span>
+            </div>
+            <div class="preview-subject" id="tpl-preview-subject">Subject preview...</div>
+            <div class="preview-body" id="tpl-preview-body"></div>
+            <div class="preview-attachments hidden" id="tpl-preview-attachments"></div>
+          </div>
+      </div>
+      <div class="template-window-foot">
+        <button type="button" class="bulk-only btn btn-secondary" id="btn-use-template-campaign">Save and choose people</button>
+        <button type="submit" class="btn btn-primary" id="btn-tpl-save">Create template</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- USER WINDOW: create or edit one user -->
+  <div class="modal-backdrop hidden" id="export-window">
+    <form class="modal user-window" id="export-form" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <h3 id="export-title">Choose the columns</h3>
+      <p class="muted">Only the ticked columns are put in the CSV file.</p>
+      <label class="check-row export-all"><input type="checkbox" id="export-all" /> <strong>All columns</strong> <span class="muted" id="export-count"></span></label>
+      <div class="user-window-body export-columns" id="export-columns" role="group" aria-label="Columns"></div>
+      <div class="form-error hidden" id="export-error" role="alert"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="export-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="export-download">Download</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="contact-window">
+    <form class="modal user-window" id="contact-form" role="dialog" aria-modal="true" aria-labelledby="contact-form-title" autocomplete="off">
+      <h3 id="contact-form-title">Create contacts</h3>
+      <div class="user-window-body stack">
+        <div class="rep-results contact-ways" id="contact-ways" role="group" aria-label="How to add contacts">
+          <button type="button" data-way="one" aria-pressed="true">One person</button>
+          <button type="button" data-way="csv" aria-pressed="false">Upload a CSV file</button>
+        </div>
+        <input type="hidden" id="contact-id" />
+        <div id="contact-one" class="stack">
+          <div class="form-row-2">
+            <div class="field"><label for="contact-email">Email</label><input type="email" id="contact-email" placeholder="person@gmail.com" required /></div>
+            <div class="field"><label for="contact-name">Full name</label><input type="text" id="contact-name" placeholder="Jane Doe" /></div>
+          </div>
+          <div class="form-row-2">
+            <div class="field"><label for="contact-company">Company</label><input type="text" id="contact-company" placeholder="Acme Corp" /></div>
+            <div class="field"><label for="contact-role">Role</label><input type="text" id="contact-role" placeholder="Founder" /></div>
+          </div>
+        </div>
+        <div id="contact-csv" class="stack hidden">
+          <div id="contacts-csv-dropzone" class="attachment-dropzone">
+            <div class="att-drop-hint">Drag your CSV file here, or <button type="button" class="btn-link">choose a file</button></div>
+            <input type="file" id="contacts-csv-upload" accept=".csv,.txt,text/csv" hidden />
+          </div>
+          <p class="help-text">The first row holds the column titles. Only <code>email</code> is needed. <code>name</code>, <code>company</code> and <code>role</code> are used when they are there. In Excel, use Save As and pick CSV.</p>
+          <div id="contacts-csv-found" class="hidden" aria-live="polite"></div>
+        </div>
+        <div class="form-error hidden" id="contact-error" role="alert"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-contact">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-contact">Save contact</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="account-window">
+    <form class="modal user-window account-window" id="account-form" role="dialog" aria-modal="true" aria-labelledby="acct-editor-title" autocomplete="off">
+      <h3 id="acct-editor-title">Add an email account</h3>
+      <div class="user-window-body stack">
+        <input type="hidden" id="acct-id" />
+        <div class="form-row-2">
+          <div class="field">
+            <label>Account Label</label>
+            <input type="text" id="acct-label" placeholder="e.g., Rediffmail Pro (marketing@spacetechdubai.com)" required />
+          </div>
+          <div class="field">
+            <label>Provider Type</label>
+            <select id="acct-provider-type">
+              <option value="smtp_pop3">Rediffmail Pro / Custom SMTP + IMAP/POP3</option>
+              <option value="oauth2">Gmail API (Google OAuth2)</option>
+              <option value="app_password">Gmail App Password (SMTP + IMAP)</option>
+              <option value="demo">Demo Sandbox</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="acct-email" placeholder="marketing@spacetechdubai.com" />
+          </div>
+          <div class="field">
+            <label>Sender Display Name</label>
+            <input type="text" id="acct-sender-name" placeholder="SpaceTech Dubai Marketing" />
+          </div>
+        </div>
+
+        <div class="provider-section" id="acct-section-smtp-pop3">
+          <h4>Outbound SMTP &amp; Inbound IMAP / POP3</h4>
+          <div class="form-row-3">
+            <div class="field">
+              <label>SMTP Host</label>
+              <input type="text" id="acct-smtp-host" placeholder="smtp.rediffmailpro.com" />
+            </div>
+            <div class="field">
+              <label>SMTP Port</label>
+              <input type="number" id="acct-smtp-port" value="465" />
+            </div>
+            <div class="field">
+              <label>SMTP SSL (port 465)</label>
+              <select id="acct-smtp-secure">
+                <option value="true">SSL / TLS (Port 465)</option>
+                <option value="false">STARTTLS / Plain (Port 587 / 25)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>SMTP / Mail Username</label>
+              <input type="text" id="acct-smtp-user" placeholder="marketing@spacetechdubai.com" />
+            </div>
+            <div class="field">
+              <label>Email / App Password <span class="muted" id="acct-pass-status"></span></label>
+              <input type="password" id="acct-password" placeholder="Enter password (leave blank to keep existing)" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <div class="form-row-3">
+            <div class="field">
+              <label>Inbound Protocol</label>
+              <select id="acct-inbound-proto">
+                <option value="imap">IMAP (for Reply Tracking)</option>
+                <option value="pop3">POP3 (for Reply Tracking)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Inbound Host</label>
+              <input type="text" id="acct-inbound-host" placeholder="imap.rediffmailpro.com" />
+            </div>
+            <div class="field">
+              <label>Inbound Port &amp; SSL</label>
+              <div class="btn-row">
+                <input type="number" id="acct-inbound-port" value="993" style="width:95px" />
+                <select id="acct-inbound-secure" style="flex:1">
+                  <option value="true">SSL ON (993 / 995)</option>
+                  <option value="false">Plain (143 / 110)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="provider-section hidden" id="acct-section-app-pass">
+          <div class="field">
+            <label>16-Character Gmail App Password <span class="muted" id="acct-app-pass-status"></span></label>
+            <input type="password" id="acct-app-password" placeholder="xxxx xxxx xxxx xxxx" />
+          </div>
+        </div>
+
+        <div class="provider-section hidden" id="acct-section-oauth2">
+          <p class="muted" style="margin:0">Save this account first, then click <strong>Connect Google</strong> on the account row to link a Gmail inbox via Google OAuth2.</p>
+        </div>
+        <div class="form-error hidden" id="acct-error" role="alert"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-account">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-account">Save account</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="gmail-window">
+    <form class="modal user-window gmail-window" id="gmail-form" role="dialog" aria-modal="true" aria-labelledby="gmail-title" autocomplete="off" novalidate>
+      <h3 id="gmail-title">Add Gmail accounts</h3>
+      <p class="help-text">Each account needs its own app password, not its normal password. Turn on 2-Step Verification for that account, then create one at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Google app passwords</a>.</p>
+      <div class="user-window-body stack" id="gmail-rows"></div>
+      <div><button type="button" class="btn btn-secondary btn-sm" id="gmail-add-row">+ Add another</button></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="gmail-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="gmail-save">Save and test</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop hidden" id="user-window">
+    <form class="modal user-window" id="user-form" role="dialog" aria-modal="true" aria-labelledby="user-window-title" autocomplete="off">
+      <h3 id="user-window-title">Add a user</h3>
+      <div class="user-window-body stack">
+        <div class="form-row-2">
+          <div class="field"><label for="usr-name">Name</label><input type="text" id="usr-name" /></div>
+          <div class="field"><label for="usr-email">Email (used to sign in)</label><input type="email" id="usr-email" required /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field" id="usr-password-field">
+            <label for="usr-password" id="usr-password-label">Temporary password</label>
+            <input type="text" id="usr-password" autocomplete="off" placeholder="8+ characters, letter and number" />
+          </div>
+          <div class="field">
+            <label for="usr-role">Role</label>
+            <select id="usr-role">
+              <option value="user">User: sends emails</option>
+              <option value="admin">Administrator: users and reports</option>
+            </select>
+          </div>
+        </div>
+        <div id="usr-permissions" class="stack">
+          <div class="field" role="group" aria-labelledby="usr-accounts-label">
+            <strong id="usr-accounts-label">Email accounts they can send from</strong>
+            <div id="usr-accounts" class="account-choices"></div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="usr-bulk" /> Can email many people at once (Campaign tab)</label>
+        </div>
+        <label class="check-row" id="usr-active-row"><input type="checkbox" id="usr-active" /> Can sign in</label>
+        <div class="form-error hidden" id="usr-error" role="alert"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="usr-delete">Delete user</button>
+        <button type="button" class="btn btn-secondary" id="usr-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="usr-save">Add user</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- GENERIC CONFIRM / ALERT MODAL -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Are you sure?</h3>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="app-shell">
+    <header class="topnav">
+      <div class="topnav-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true"></div>
+          <div class="brand-name">MailPulse</div>
+        </div>
+
+        <nav class="nav" aria-label="Main">
+          <!-- Administrator -->
+          <button class="nav-item hidden" data-view="overview"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Dashboard</button>
+          <button class="nav-item hidden" data-view="users"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.2-5.5 6.5-5.5s5.700 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c1.900.8 3 2.600 3.500 5.200"/></svg>Users</button>
+          <button class="nav-item hidden" data-view="reports"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Reports</button>
+          <button class="nav-item hidden" data-view="settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+          <!-- User -->
+          <button class="nav-item hidden" data-view="mail"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg>Mail</button>
+          <button class="nav-item hidden" data-view="compose"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Campaign</button>
+          <button class="nav-item hidden" data-view="dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+          <button class="nav-item hidden" data-view="campaigns"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Sent &amp; results</button>
+          <button class="nav-item hidden" data-view="replies"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M4 12h10a6 6 0 0 1 6 6"/></svg>Replies <span class="badge hidden" id="nav-unread-badge">0</span></button>
+          <button class="nav-item hidden" data-view="templates"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Email templates</button>
+          <button class="nav-item hidden" data-view="contacts"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Contacts</button>
+          <button class="nav-item hidden" data-view="profile"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM14 10h4M14 14h4"/><circle cx="8.500" cy="10.500" r="2"/><path d="M5.500 16c.5-1.700 1.500-2.500 3-2.500s2.500.8 3 2.500"/></svg>Profile</button>
+        </nav>
+
+        <div class="user-box">
+          <button type="button" class="user-button" id="btn-open-profile" title="Your profile">
+            <span class="user-avatar" id="user-avatar" aria-hidden="true">?</span>
+            <span class="user-info">
+              <span class="user-name" id="user-name">—</span>
+              <span class="user-role" id="user-role"></span>
+            </span>
+          </button>
+          <button class="btn-signout" id="btn-logout">Sign out</button>
+        </div>
+      </div>
+      <div class="statusbar" id="user-statusbar">
+        <div class="connection-pill" id="connection-pill">
+          <span class="status-dot"></span>
+          <span id="connection-label">Practice mode</span>
+        </div>
+        <div class="statusbar-sync">
+          <span class="sync-meta" id="last-sync-label">Not checked yet</span>
+          <button class="btn btn-secondary btn-xs" id="btn-global-sync">Check for new replies</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="page-subtitle">See who opened and replied to your emails.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary hidden" id="btn-new-template-top">+ New Template</button>
+          <button class="btn btn-primary hidden" id="btn-new-user">+ Add user</button>
+          <button class="btn btn-primary hidden" id="btn-new-contact">+ Create contact</button>
+        </div>
+      </header>
+
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- VIEW: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-label"><strong>Sent</strong><span id="kpi-campaigns-meta">0 campaigns</span></div>
+            <div class="stat-value"><b id="kpi-sent">0</b></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Opened</strong><span id="kpi-open-meta">People who opened</span></div>
+            <div class="stat-value"><b id="kpi-opened">0</b><span class="stat-pill hidden" id="kpi-open-rate"></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Replied</strong><span id="kpi-unread-meta">0 new replies</span></div>
+            <div class="stat-value"><b id="kpi-replied">0</b><span class="stat-pill hidden" id="kpi-reply-rate"></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Contacts</strong><span id="kpi-contacts-meta">Saved people</span></div>
+            <div class="stat-value"><b id="kpi-contacts">0</b></div>
+          </div>
+        </div>
+
+        <div class="card onboarding hidden" id="onboarding-card">
+          <div class="card-header">
+            <div>
+              <h3>Getting started</h3>
+              <span class="muted">Four quick steps to send your first emails</span>
+            </div>
+          </div>
+          <ol class="steps" id="onboarding-steps"></ol>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Needs your attention</h3>
+              </div>
+              <div class="insights" id="dashboard-insights"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Recent activity</h3>
+                  <span class="muted">Latest replies and opens</span>
+                </div>
+                <input type="search" id="activity-search" class="search-input" placeholder="Search" aria-label="Search recent activity" />
+              </div>
+              <div id="dashboard-activity-list" class="activity-list"></div>
+            </div>
+          </div>
+
+          <div class="dash-col">
+            <form class="card bulk-only" id="quick-send-form">
+              <div class="card-header">
+                <div>
+                  <h3>Quick send</h3>
+                  <span class="muted">Add people here, then choose the email</span>
+                </div>
+              </div>
+              <textarea id="quick-send-input" rows="4" aria-label="People to email" placeholder="One person per line:&#10;alice@gmail.com, Alice, Acme Inc"></textarea>
+              <button type="submit" class="btn btn-primary btn-full">Continue</button>
+            </form>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>How your emails did</h3>
+                  <span class="muted">Everything sent so far</span>
+                </div>
+              </div>
+              <div id="dashboard-results" class="result-bars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Last 14 days</h3>
+              <span class="muted">Emails sent each day and replies received</span>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-sent"></i> Sent</span>
+              <span class="legend-item"><i class="dot dot-reply"></i> Replies</span>
+            </div>
+          </div>
+          <div id="activity-chart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Your campaigns</h3>
+            <button class="btn-link" data-goto="campaigns">See all</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Template</th>
+                  <th>Status</th>
+                  <th>Sent</th>
+                  <th>Opened</th>
+                  <th>Replied</th>
+                  <th>Created</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-campaigns-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: ADMINISTRATOR'S DASHBOARD -->
+      <section class="view" id="view-overview">
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-label"><strong>Users</strong><span id="ov-users-meta"></span></div>
+            <div class="stat-value"><b id="ov-users">0</b></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Sent</strong><span id="ov-sent-meta"></span></div>
+            <div class="stat-value"><b id="ov-sent">0</b></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Opened</strong><span id="ov-opened-meta"></span></div>
+            <div class="stat-value"><b id="ov-opened">0</b><span class="stat-pill" id="ov-open-rate"></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><strong>Replied</strong><span id="ov-replied-meta"></span></div>
+            <div class="stat-value"><b id="ov-replied">0</b><span class="stat-pill" id="ov-reply-rate"></span></div>
+          </div>
+        </div>
+        <div class="insights hidden" id="ov-todo"></div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Last 14 days</h3>
+              <span class="muted">Emails sent by all users and replies received</span>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-sent"></i> Sent</span>
+              <span class="legend-item"><i class="dot dot-reply"></i> Replies</span>
+            </div>
+          </div>
+          <div id="overview-chart" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><h3>Users</h3><span class="muted practice-note"></span></div>
+            <button type="button" class="btn-link" data-goto="reports">See reports</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Sent</th><th>Opened</th><th>Replied</th><th>Not delivered</th><th>Last sent</th></tr></thead>
+              <tbody id="ov-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Latest emails</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Sent to</th><th>Subject</th><th>Result</th><th>Date</th></tr></thead>
+              <tbody id="ov-recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: USERS -->
+      <section class="view" id="view-users">
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Role</th><th>Can send from</th><th>Can email</th><th>Last sign-in</th><th></th></tr></thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: REPORTS -->
+      <section class="view" id="view-reports">
+        <form class="card report-filters" id="report-filters">
+          <div class="field rep-user-field">
+            <label for="rep-user">User</label>
+            <select id="rep-user"><option value="">Everyone</option></select>
+          </div>
+          <div class="field">
+            <label for="rep-period">Period</label>
+            <select id="rep-period">
+              <option value="all">All time</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="month">This month</option>
+              <option value="custom">Choose dates</option>
+            </select>
+          </div>
+          <div class="field rep-custom hidden"><label for="rep-from">From</label><input type="date" id="rep-from" /></div>
+          <div class="field rep-custom hidden"><label for="rep-to">Until</label><input type="date" id="rep-to" /></div>
+          <label class="check-row"><input type="checkbox" id="rep-practice" /> Include practice emails</label>
+          <div class="btn-row rep-exports">
+            <button type="button" class="btn btn-secondary btn-sm" id="rep-users-export" data-export="users">Download totals</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="rep-emails-export" data-export="emails">Download emails</button>
+          </div>
+        </form>
+        <div class="empty-note hidden" id="rep-error" role="alert"></div>
+        <div id="rep-content">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="rep-back"></button>
+          <div id="rep-person"></div>
+          <div class="rep-tabs" id="rep-tabs" role="group" aria-label="Choose what to see"></div>
+          <div class="card rep-panel">
+            <div class="rep-tools" id="rep-tools">
+              <div class="rep-results" id="rep-results" role="group" aria-label="Show emails by result"></div>
+              <input type="search" id="rep-search" class="search-input" aria-label="Search this list" />
+            </div>
+            <div class="rep-scroll" id="rep-list" tabindex="0" role="region" aria-label="Report list"></div>
+            <div class="pager hidden" id="rep-pager">
+              <button type="button" class="btn btn-secondary btn-sm" id="rep-prev">Newer</button>
+              <span class="muted" id="rep-page"></span>
+              <button type="button" class="btn btn-secondary btn-sm" id="rep-next">Older</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="card settings-card">
+          <div class="card-header"><h3>Your details</h3></div>
+          <form id="profile-form" class="stack">
+            <div class="form-row-2">
+              <div class="field"><label for="profile-name">Name</label><input type="text" id="profile-name" autocomplete="name" required /></div>
+              <div class="field"><label for="profile-email">Email you sign in with</label><input type="email" id="profile-email" readonly /></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Save name</button></div>
+          </form>
+        </div>
+        <div class="card settings-card" id="profile-access">
+          <div class="card-header">
+            <div><h3>Email accounts you can send from</h3><span class="muted" id="profile-bulk"></span></div>
+          </div>
+          <div id="profile-accounts" class="accounts-list"></div>
+          <p class="muted">Your administrator chooses these for you.</p>
+        </div>
+        <div class="card settings-card">
+          <div class="card-header"><h3>Change your password</h3></div>
+          <form id="password-form" class="stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="pw-current">Current password</label>
+                <input type="password" id="pw-current" autocomplete="current-password" required />
+              </div>
+              <div class="field">
+                <label for="pw-new">New password</label>
+                <input type="password" id="pw-new" autocomplete="new-password" placeholder="8+ characters, with a letter and a number" required />
+              </div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-secondary">Update password</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: TEMPLATES -->
+      <section class="view" id="view-templates">
+        <div id="templates-list" class="template-grid"></div>
+      </section>
+
+      <!-- VIEW: COMPOSE / SEND CAMPAIGN (step by step) -->
+      <section class="view" id="view-mail">
+        <div class="mail-layout">
+          <form class="card mail-form" id="mail-form" novalidate>
+            <div class="mail-row">
+              <label for="mail-from">From</label>
+              <select id="mail-from"></select>
+            </div>
+            <div class="mail-row">
+              <label for="mail-to">To</label>
+              <input type="email" id="mail-to" list="mail-contact-options" autocomplete="off" placeholder="One person’s email address" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-mail-pick">Pick from contacts</button>
+              <datalist id="mail-contact-options"></datalist>
+            </div>
+            <div class="mail-row">
+              <label for="mail-cc">Cc</label>
+              <input type="text" id="mail-cc" autocomplete="off" placeholder="Optional. Separate addresses with commas" />
+            </div>
+            <div class="mail-row">
+              <label for="mail-bcc">Bcc</label>
+              <input type="text" id="mail-bcc" autocomplete="off" placeholder="Optional. Hidden from the other people" />
+            </div>
+            <div class="mail-row">
+              <label for="mail-subject">Subject</label>
+              <input type="text" id="mail-subject" autocomplete="off" />
+            </div>
+            <div class="mail-body">
+              <div class="rich-toolbar" id="mail-toolbar" role="group" aria-label="Text style">
+                <button type="button" class="tb-btn" data-cmd="bold" title="Bold"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-cmd="italic" title="Italic"><em>I</em></button>
+                <button type="button" class="tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bullet list">• List</button>
+                <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+                <button type="button" class="tb-btn" data-cmd="createLink" title="Insert link">Link</button>
+                <button type="button" class="tb-btn" data-cmd="removeFormat" title="Clear formatting">Clear</button>
+              </div>
+              <div id="mail-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" data-placeholder="Write your message"></div>
+            </div>
+            <div id="mail-attachments-dropzone" class="attachment-dropzone">
+              <div class="att-drop-hint">Drag files here, or <strong>click to attach</strong>. Up to 25 MB each.</div>
+              <div id="mail-attachments-list" class="attachment-chips"></div>
+              <input type="file" id="mail-attachment-input" multiple hidden />
+            </div>
+            <div class="form-error hidden" id="mail-error" role="alert"></div>
+            <div class="mail-actions">
+              <button type="submit" class="btn btn-primary" id="btn-mail-send">Send</button>
+              <button type="button" class="btn btn-secondary" id="btn-mail-clear">Clear</button>
+              <span class="muted" id="mail-practice-note"></span>
+            </div>
+          </form>
+
+          <div class="card">
+            <div class="card-header"><h3>Sent mail</h3></div>
+            <div id="mail-sent-list" class="mail-sent"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-compose">
+        <div class="empty-note many-off">
+          <strong>You can’t send campaigns yet.</strong><br>
+          A campaign goes to many people at once. Ask your administrator to turn on “Can email many people at once” for you.<br>
+          To write to one person, use <button type="button" class="btn-link" data-goto="mail">Mail</button>.
+        </div>
+        <div class="card wizard bulk-only" id="compose-wizard">
+          <ol class="wizard-steps" aria-label="Steps to send a campaign">
+            <li><button type="button" class="wizard-tab" data-step="1"><span class="wizard-num">1</span><span>Email</span></button></li>
+            <li><button type="button" class="wizard-tab" data-step="2"><span class="wizard-num">2</span><span>People</span></button></li>
+            <li><button type="button" class="wizard-tab" data-step="3"><span class="wizard-num">3</span><span>Options</span></button></li>
+            <li><button type="button" class="wizard-tab" data-step="4"><span class="wizard-num">4</span><span>Preview &amp; send</span></button></li>
+          </ol>
+          <form id="campaign-form" class="stack" novalidate>
+            <section class="wizard-panel stack" data-step="1" aria-labelledby="compose-step-title-1">
+              <div class="card-header">
+                <div>
+                  <h3 id="compose-step-title-1" tabindex="-1">Which email are you sending?</h3>
+                  <span class="muted">Choose the account and the email.</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label>Send from</label>
+                </div>
+                <select id="camp-sender-account" required></select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label>Give this send a name <span class="muted">(only you see this)</span></label>
+                  <input type="text" id="camp-name" placeholder="e.g., Q4 Product Outreach" required />
+                </div>
+                <div class="field">
+                  <label>Which email to send</label>
+                  <select id="camp-template" required></select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label>Attachments <span class="muted">(optional)</span></label>
+                  <label class="btn btn-secondary btn-xs file-btn">
+                    Add Attachment
+                    <input type="file" id="camp-attachment-input" multiple hidden />
+                  </label>
+                </div>
+                <div id="camp-attachments-dropzone" class="attachment-dropzone">
+                  <div class="att-drop-hint">Drag files here, or click <strong>Add Attachment</strong>. Up to 25 MB each.</div>
+                  <div id="camp-attachments-list" class="attachment-chips"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="wizard-panel stack hidden" data-step="2" aria-labelledby="compose-step-title-2">
+              <div class="card-header">
+                <div>
+                  <h3 id="compose-step-title-2" tabindex="-1">Who should get it?</h3>
+                  <span class="muted">Type, upload, or pick the people to email.</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label>People to email</label>
+                  <div class="btn-row">
+                    <label class="btn btn-secondary btn-xs file-btn">
+                      Upload CSV
+                      <input type="file" id="camp-csv-file" accept=".csv,text/csv" hidden />
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-toggle-contact-picker">Pick from contacts</button>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-load-saved-contacts">Add everyone saved</button>
+                  </div>
+                </div>
+                <textarea
+                  id="camp-recipients-input"
+                  rows="7"
+                  placeholder="Enter one recipient per line:&#10;alice@gmail.com, Alice Johnson, Acme Inc&#10;bob@gmail.com, Bob Lee, Globex&#10;&#10;Or upload a CSV with columns: email, name, company, role"
+                ></textarea>
+                <div class="help-text">
+                  One person per line: just an email, or <code>email, name, company, role</code>. You can also upload a CSV/Excel-saved-as-CSV file or pick from your saved contacts.
+                </div>
+              </div>
+
+              <div>
+                <h4>People who will get this email (<span id="compose-people-count">0</span>)</h4>
+                <div id="compose-parsed-list" class="parsed-list"></div>
+              </div>
+            </section>
+
+            <section class="wizard-panel stack hidden" data-step="3" aria-labelledby="compose-step-title-3">
+              <div class="card-header">
+                <div>
+                  <h3 id="compose-step-title-3" tabindex="-1">Sending options</h3>
+                  <span class="muted">You can leave these as they are.</span>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label>Pause between emails (seconds)</label>
+                  <input type="number" id="camp-delay-sec" min="0" max="120" step="0.5" value="10" />
+                  <div class="help-text">Recommended: 10–30 seconds. Sending too fast can make mail providers treat your emails as spam.</div>
+                </div>
+                <div class="field">
+                  <label>When to send</label>
+                  <select id="camp-start-now">
+                    <option value="true">Send now</option>
+                    <option value="false">Save for later (don’t send yet)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="field">
+                  <label>CC <span class="muted">(optional)</span></label>
+                  <input type="text" id="camp-cc" placeholder="team@company.com, manager@company.com" />
+                </div>
+                <div class="field">
+                  <label>BCC <span class="muted">(optional)</span></label>
+                  <input type="text" id="camp-bcc" placeholder="archive@company.com" />
+                </div>
+                <div class="field">
+                  <label>Send replies to <span class="muted">(optional)</span></label>
+                  <input type="email" id="camp-reply-to" placeholder="replies@company.com" />
+                </div>
+              </div>
+            </section>
+
+            <section class="wizard-panel stack hidden" data-step="4" aria-labelledby="compose-step-title-4">
+              <div class="card-header">
+                <div>
+                  <h3 id="compose-step-title-4" tabindex="-1">Preview (<span id="compose-recipient-count">0</span> people)</h3>
+                  <span class="muted">This is what each person will receive.</span>
+                </div>
+              </div>
+              <div class="preview-nav">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-prev">Previous person</button>
+                <select id="compose-preview-select" class="select-sm" aria-label="Person to preview"></select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-next">Next person</button>
+              </div>
+              <div class="preview-panel">
+                <div class="preview-meta">
+                  <div><strong>From:</strong> <span id="compose-preview-from">—</span></div>
+                  <div><strong>To:</strong> <span id="compose-preview-to">—</span></div>
+                  <div id="compose-preview-cc-row" class="hidden"><strong>CC:</strong> <span id="compose-preview-cc"></span></div>
+                  <div id="compose-preview-bcc-row" class="hidden"><strong>BCC:</strong> <span id="compose-preview-bcc"></span></div>
+                  <div id="compose-preview-replyto-row" class="hidden"><strong>Reply-To:</strong> <span id="compose-preview-replyto"></span></div>
+                  <div><strong>Subject:</strong> <span id="compose-preview-subject">—</span></div>
+                  <div id="compose-preview-att-row" class="hidden"><strong>Attachments:</strong> <span id="compose-preview-att"></span></div>
+                </div>
+                <div class="preview-body" id="compose-preview-body">
+                  Select a template and enter at least one recipient to preview the rendered email.
+                </div>
+              </div>
+            </section>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-secondary btn-lg hidden" id="btn-compose-back">Back</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-compose-next">Next</button>
+              <button type="submit" class="btn btn-primary btn-lg hidden" id="btn-compose-send">Review &amp; send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: CAMPAIGNS & TRACKER -->
+      <section class="view" id="view-campaigns">
+        <div class="card" id="campaigns-list-card">
+          <div class="card-header">
+            <h3>Everything you’ve sent</h3>
+            <button class="btn btn-primary btn-sm bulk-only" data-goto="compose">+ New campaign</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Email used</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th>Sent</th>
+                  <th>Opened</th>
+                  <th>Replied</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="campaigns-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" id="campaign-detail-card">
+          <div class="card-header">
+            <div class="detail-title-group">
+              <button class="btn btn-secondary btn-sm" id="btn-back-campaigns">← Back</button>
+              <div>
+                <h3 id="detail-campaign-name">Campaign Name</h3>
+                <span class="muted" id="detail-campaign-meta"></span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="btn-detail-sync">Check replies</button>
+              <button class="btn btn-secondary btn-sm" id="btn-detail-pause">Pause</button>
+              <button class="btn btn-primary btn-sm" id="btn-detail-resume">Resume</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-detail-export" data-export="campaign">Download report</button>
+            </div>
+          </div>
+
+          <div class="detail-stats-bar" id="detail-stats-bar"></div>
+
+          <div class="filter-bar">
+            <div class="filter-pills" id="detail-status-filters">
+              <button class="pill active" data-status="all">All</button>
+              <button class="pill" data-status="replied">Replied</button>
+              <button class="pill" data-status="opened">Opened, no reply yet</button>
+              <button class="pill" data-status="unopened">Not opened yet</button>
+              <button class="pill" data-status="queued">Waiting to send</button>
+              <button class="pill" data-status="failed">Couldn’t send</button>
+            </div>
+            <input type="search" id="detail-search" class="search-input" placeholder="Search by name or email…" />
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th>Status</th>
+                  <th>Sent</th>
+                  <th>Opened</th>
+                  <th>Replied</th>
+                  <th>Their reply</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="detail-recipients-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: REPLIES INBOX -->
+      <section class="view" id="view-replies">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Replies</h3>
+              <span class="muted">Everyone who has written back to your emails</span>
+            </div>
+            <div class="btn-row">
+              <input type="search" id="replies-search" class="search-input" placeholder="Search replies…" />
+              <button class="btn btn-primary btn-sm" id="btn-replies-sync">Check for new replies</button>
+            </div>
+          </div>
+          <div id="replies-inbox-list" class="inbox-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: CONTACTS -->
+      <section class="view" id="view-contacts">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Your contacts (<span id="contacts-count">0</span>)</h3>
+              <span class="muted bulk-only" id="contacts-selected-count">0 selected</span>
+            </div>
+            <div class="btn-row">
+              <input type="search" id="contacts-search" class="search-input" placeholder="Search contacts..." style="width:180px" />
+              <button type="button" class="btn btn-primary btn-sm bulk-only" id="btn-send-selected-contacts" disabled>Email selected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="bulk-only" style="width:34px"><input type="checkbox" id="contacts-select-all" title="Select all" /></th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contacts-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS / EMAIL SETUP -->
+      <section class="view" id="view-settings">
+        <div class="card settings-card">
+          <div class="card-header">
+            <div>
+              <h3>Email accounts you send from</h3>
+              <span class="muted">Connect the mailboxes your users send from. Then choose who may use each one under Users.</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-gmail-accounts">+ Add Gmail accounts</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-rediff-pro-account">+ Add Rediffmail Pro (IMAP + SMTP)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-rediff-account">+ Add Rediffmail Free</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-other-account">+ Other</button>
+            </div>
+          </div>
+
+          <div id="sender-accounts-list" class="accounts-list"></div>
+        </div>
+
+        <div class="card settings-card" id="tracking-card">
+          <div class="card-header">
+            <div>
+              <h3>Know when someone opens your email</h3>
+              <span class="muted">MailPulse adds a tiny invisible picture to each email. When the person’s email app loads it, you see “Opened”.</span>
+            </div>
+            <span class="status-badge status-queued" id="tracking-status-badge">Off</span>
+          </div>
+          <form id="tracking-form" class="stack">
+            <div class="field">
+              <label for="set-public-url">Your public web address</label>
+              <input type="text" id="set-public-url" placeholder="https://mailpulse.yourcompany.com" />
+              <div class="help-text">This must be an address that anyone on the internet can open — not <code>localhost</code> or a number like <code>192.168.…</code>. If MailPulse runs on your own computer, a free tunnel such as Cloudflare Tunnel or ngrok gives you one. Ask whoever installed MailPulse if you are unsure.</div>
+            </div>
+            <details class="how-it-works">
+              <summary>How accurate is this?</summary>
+              <ul>
+                <li>An open is counted when the person’s email app shows images. Some people block images, so they may open without being counted.</li>
+                <li>Some mail apps (like Apple Mail) load images automatically, so a few opens can appear even if the person never read it.</li>
+                <li>Treat “opened” as a helpful hint, and a <strong>reply</strong> as the real proof of interest.</li>
+              </ul>
+            </details>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save address</button>
+            </div>
+          </form>
+        </div>
+
+        <details class="card settings-card advanced-card">
+          <summary><strong>Advanced settings</strong> <span class="muted">— reply checking, sending speed, Google app keys</span></summary>
+          <div class="card-header" style="margin-top:14px">
+            <div>
+              <h3>Advanced</h3>
+              <span class="muted">Most people never need to change these.</span>
+            </div>
+            <button class="btn btn-secondary" id="btn-test-connection">Test my email connection</button>
+          </div>
+
+          <form id="settings-form" class="stack">
+            <div class="mode-cards hidden">
+              <label class="mode-card"><input type="radio" name="provider_mode" value="demo" /></label>
+              <label class="mode-card"><input type="radio" name="provider_mode" value="app_password" /></label>
+              <label class="mode-card"><input type="radio" name="provider_mode" value="oauth2" /></label>
+            </div>
+            <input type="hidden" id="set-gmail-user" />
+            <input type="hidden" id="set-sender-name" />
+            <input type="hidden" id="set-app-password" />
+            <span id="app-pass-status" class="hidden"></span>
+            <div id="section-app-password" class="hidden"></div>
+
+            <div class="provider-section" id="section-oauth2">
+              <h4>Google sign-in keys (only for “Connect with Google”)</h4>
+              <div class="form-row-2">
+                <div class="field">
+                  <label>Google Client ID</label>
+                  <input type="text" id="set-oauth-client-id" placeholder="xxxxx.apps.googleusercontent.com" />
+                </div>
+                <div class="field">
+                  <label>Google Client Secret <span class="muted" id="oauth-secret-status"></span></label>
+                  <input type="password" id="set-oauth-secret" placeholder="Leave blank to keep existing" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Redirect address (add this in Google Cloud Console)</label>
+                <input type="text" id="set-oauth-redirect" value="http://localhost:3000/api/auth/google/callback" />
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-connect-google">Connect with Google</button>
+                <button type="button" class="btn btn-secondary hidden" id="btn-disconnect-google">Disconnect Google</button>
+                <span class="muted" id="oauth-connected-label"></span>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label>Check for new replies automatically</label>
+                <select id="set-auto-sync">
+                  <option value="0">Never (I will click the button)</option>
+                  <option value="1">Every minute</option>
+                  <option value="2">Every 2 minutes (recommended)</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="15">Every 15 minutes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Default pause between emails (milliseconds)</label>
+                <input type="number" id="set-default-delay" min="0" step="500" value="2500" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save advanced settings</button>
+            </div>
+          </form>
+        </details>
+        </section>
+      </main>
+    </div>
+
+    <!-- SLIDE-OVER THREAD DRAWER -->
+    <div class="drawer-backdrop hidden" id="thread-drawer-backdrop">
+      <div class="drawer">
+        <div class="drawer-header">
+          <div>
+            <h3 id="drawer-title">Email Thread</h3>
+            <span class="muted" id="drawer-subtitle"></span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-close-drawer">✕ Close</button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </div>
+    </div>
+
+  <script src="/app.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+// MailPulse's tables. After changing this file run:  npm run db:migrate -- --name what_changed
+// Dates are ISO text (2026-01-31T09:00:00.000Z), which sorts and compares correctly as text.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Setting {
+  key   String @id
+  value String @default("")
+
+  @@map("settings")
+}
+
+model Template {
+  id               Int        @id @default(autoincrement())
+  user_id          Int?
+  name             String
+  subject          String
+  body_html        String
+  body_text        String     @default("")
+  variables        String     @default("[]")
+  attachments_json String     @default("[]")
+  category         String     @default("General")
+  created_at       String
+  updated_at       String
+  user             User?      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  campaigns        Campaign[]
+
+  @@index([user_id])
+  @@map("templates")
+}
+
+model Contact {
+  id            Int    @id @default(autoincrement())
+  user_id       Int?
+  email         String
+  name          String @default("")
+  company       String @default("")
+  role          String @default("")
+  tags          String @default("")
+  custom_fields String @default("{}")
+  created_at    String
+  user          User?  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, email])
+  @@map("contacts")
+}
+
+model SenderAccount {
+  id            Int                 @id @default(autoincrement())
+  label         String
+  provider_type String
+  email         String              @default("")
+  sender_name   String              @default("")
+  config_json   String              @default("{}")
+  is_default    Int                 @default(0)
+  created_at    String
+  campaigns     Campaign[]
+  users         UserSenderAccount[]
+
+  @@map("sender_accounts")
+}
+
+// deleted_at: the user removed it from their own lists. Reports still count it.
+model Campaign {
+  id                 Int            @id @default(autoincrement())
+  user_id            Int?
+  name               String
+  template_id        Int?
+  sender_account_id  Int?
+  subject_override   String         @default("")
+  body_html_override String         @default("")
+  cc                 String         @default("")
+  bcc                String         @default("")
+  reply_to           String         @default("")
+  attachments_json   String         @default("[]")
+  status             String         @default("draft")
+  delay_ms           Int            @default(2500)
+  total_recipients   Int            @default(0)
+  sent_count         Int            @default(0)
+  failed_count       Int            @default(0)
+  replied_count      Int            @default(0)
+  opened_count       Int            @default(0)
+  provider_mode      String         @default("demo")
+  created_at         String
+  started_at         String?
+  completed_at       String?
+  deleted_at         String?
+  user               User?          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  template           Template?      @relation(fields: [template_id], references: [id], onDelete: SetNull)
+  sender_account     SenderAccount? @relation(fields: [sender_account_id], references: [id], onDelete: SetNull)
+  recipients         Recipient[]
+  replies            Reply[]
+
+  @@index([user_id])
+  @@index([template_id])
+  @@index([sender_account_id])
+  @@map("campaigns")
+}
+
+model Recipient {
+  id                 Int         @id @default(autoincrement())
+  campaign_id        Int
+  email              String
+  name               String      @default("")
+  variables_json     String      @default("{}")
+  rendered_subject   String      @default("")
+  rendered_html      String      @default("")
+  status             String      @default("queued")
+  error_message      String      @default("")
+  message_id         String      @default("")
+  rfc_message_id     String      @default("")
+  thread_id          String      @default("")
+  sent_at            String?
+  replied_at         String?
+  reply_count        Int         @default(0)
+  last_reply_snippet String      @default("")
+  tracking_token     String      @default("")
+  open_count         Int         @default(0)
+  first_opened_at    String?
+  last_opened_at     String?
+  campaign           Campaign    @relation(fields: [campaign_id], references: [id], onDelete: Cascade)
+  replies            Reply[]
+  opens              EmailOpen[]
+
+  @@index([campaign_id, status])
+  @@index([status])
+  @@index([tracking_token])
+  @@map("campaign_recipients")
+}
+
+model Reply {
+  id           Int       @id @default(autoincrement())
+  campaign_id  Int
+  recipient_id Int
+  from_email   String
+  from_name    String    @default("")
+  subject      String    @default("")
+  snippet      String    @default("")
+  body_text    String    @default("")
+  body_html    String    @default("")
+  message_id   String?   @unique
+  in_reply_to  String    @default("")
+  thread_id    String    @default("")
+  received_at  String
+  is_read      Int       @default(0)
+  is_bounce    Int       @default(0)
+  campaign     Campaign  @relation(fields: [campaign_id], references: [id], onDelete: Cascade)
+  recipient    Recipient @relation(fields: [recipient_id], references: [id], onDelete: Cascade)
+
+  @@index([campaign_id])
+  @@index([recipient_id])
+  @@map("replies")
+}
+
+model Pop3SeenUid {
+  account_key String
+  uid         String
+  seen_at     String
+
+  @@id([account_key, uid])
+  @@map("pop3_seen_uids")
+}
+
+// role: "admin" (dashboard, users, reports, settings) or "user" (sends and reads their own mail).
+model User {
+  id              Int                 @id @default(autoincrement())
+  email           String              @unique
+  name            String              @default("")
+  password_hash   String
+  role            String              @default("user")
+  is_active       Int                 @default(1)
+  can_send_bulk   Int                 @default(0)
+  created_at      String
+  last_login_at   String?
+  sessions        Session[]
+  templates       Template[]
+  contacts        Contact[]
+  campaigns       Campaign[]
+  sender_accounts UserSenderAccount[]
+
+  @@map("users")
+}
+
+// The email accounts each user may send from.
+model UserSenderAccount {
+  user_id           Int
+  sender_account_id Int
+  user              User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  sender_account    SenderAccount @relation(fields: [sender_account_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, sender_account_id])
+  @@index([sender_account_id])
+  @@map("user_sender_accounts")
+}
+
+model Session {
+  token_hash String @id
+  user_id    Int
+  created_at String
+  expires_at String
+  user       User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("sessions")
+}
+
+model EmailOpen {
+  id           Int       @id @default(autoincrement())
+  recipient_id Int
+  opened_at    String
+  user_agent   String    @default("")
+  recipient    Recipient @relation(fields: [recipient_id], references: [id], onDelete: Cascade)
+
+  @@index([recipient_id])
+  @@map("email_opens")
+}

@@ -1,0 +1,39 @@
+{
+  "name": "gmail-automation-dashboard",
+  "version": "1.0.0",
+  "description": "Gmail template builder, automated bulk email sender, and reply tracking dashboard",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "start:host": "node --no-warnings src/server.js --host",
+    "dev": "node --watch --no-warnings src/server.js",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "postdb:migrate": "prisma generate",
+    "db:studio": "prisma studio",
+    "db:setup": "node --no-warnings scripts/db-setup.js",
+    "create-admin": "node --no-warnings scripts/create-admin.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "keywords": [
+    "gmail",
+    "email-automation",
+    "templates",
+    "reply-tracking",
+    "dashboard"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "googleapis": "^144.0.0",
+    "imapflow": "^1.0.171",
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.10.0",
+    "pg": "^8.23.1",
+    "prisma": "7.10.1"
+  }
+}

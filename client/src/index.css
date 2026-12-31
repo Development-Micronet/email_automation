@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/gloock/400.css";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource/courier-prime/400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* A step larger than Tailwind's defaults: this is an office tool read all day. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
+  --shadow-float: 0 1px 2px rgb(19 36 75 / 0.06), 0 12px 32px -12px rgb(19 36 75 / 0.28);
+  --shadow-paper: 0 1px 1px rgb(19 36 75 / 0.05), 0 10px 24px -18px rgb(19 36 75 / 0.4);
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: "Gloock", Georgia, serif;
+  --font-mono: "Courier Prime", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+
+  --color-rail: var(--rail);
+  --color-well: var(--well);
+  --color-placeholder: var(--placeholder);
+  --color-airmail: var(--airmail);
+  --color-airmail-wash: var(--airmail-wash);
+  --color-stamp: var(--stamp);
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-destructive-wash: var(--destructive-wash);
+  --color-result-replied: var(--chart-2);
+  --color-result-opened: var(--result-opened);
+  --color-result-waiting: var(--result-waiting);
+  --color-result-failed: var(--destructive);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  /* Ink and paper */
+  --background: #ffffff;
+  --foreground: #13244b;
+  --card: #ffffff;
+  --card-foreground: #13244b;
+  --popover: #ffffff;
+  --popover-foreground: #13244b;
+  --rail: #eef3fa;
+  --well: #f5f8fc;
+  --muted: #eef3fa;
+  --muted-foreground: #55668a;
+  --placeholder: #657596;
+  --border: #d3deeb;
+  --input: #8496b5;
+
+  /* Airmail blue does the interactive work; stamp red is kept for the envelope */
+  --primary: #13244b;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eef8;
+  --secondary-foreground: #13244b;
+  --accent: #e3ebf7;
+  --accent-foreground: #13244b;
+  --airmail: #1f3f9e;
+  --airmail-wash: #e3ebf7;
+  --stamp: #d2452f;
+  --ring: #1f3f9e;
+
+  /* States */
+  --destructive: #b3261e;
+  --destructive-wash: #fbe7e3;
+  --success: #1d5a38;
+  --success-wash: #dcefe3;
+  --warning: #714c00;
+  --warning-wash: #f8ecc9;
+
+  /* Charts */
+  --chart-1: #2146c7;
+  --chart-2: #1e9e73;
+  --result-opened: #c2860a;
+  --result-waiting: #b9c7dc;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-sm text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: #cddbf3;
+  }
+  ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  /* Slim scrollbars inside the page, so the window's own scrollbar stays the obvious one */
+  *:not(html) {
+    scrollbar-width: thin;
+    scrollbar-color: #a9bbd3 transparent;
+  }
+}
+
+/* The page glides, so pointers must not land in an email frame half-way through */
+html.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* The striped edge of an airmail envelope. Square corners on purpose: paper has them. */
+@utility airmail-edge {
+  border: 7px solid transparent;
+  border-image: repeating-linear-gradient(
+      135deg,
+      var(--stamp) 0 9px,
+      #ffffff 9px 15px,
+      var(--airmail) 15px 24px,
+      #ffffff 24px 30px
+    )
+    7;
+}
+
+/* Stripes that travel while emails are going out */
+@utility airmail-stripes {
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -43px;
+    background: repeating-linear-gradient(
+      135deg,
+      var(--stamp) 0 9px,
+      #ffffff 9px 15px,
+      var(--airmail) 15px 24px,
+      #ffffff 24px 30px
+    );
+  }
+}
+
+@utility airmail-stripes-moving {
+  &::before {
+    animation: airmail-travel 1.1s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes airmail-travel {
+  to {
+    transform: translateX(42.426px);
+  }
+}
+
+/* The email being written: plain document styles, close to what mail apps show */
+@layer components {
+  .letter-editor {
+    & p,
+    & ul,
+    & ol {
+      margin: 0 0 0.85em;
+    }
+    & ul {
+      list-style: disc;
+      padding-left: 1.5em;
+    }
+    & ol {
+      list-style: decimal;
+      padding-left: 1.5em;
+    }
+    & a {
+      color: var(--airmail);
+      text-decoration: underline;
+    }
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
